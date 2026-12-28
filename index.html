@@ -28,12 +28,99 @@
         background-color: var(--bg-color);
         color: var(--text-main);
         margin: 0;
-        padding: 20px;
+        padding: 0 20px 28px;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: flex-start;
+        gap: 24px;
+    }
+
+    /* 最上方滿版橫行（不置頂） */
+    .top-nav {
+        align-self: stretch;
+        margin: 0 -20px;
+        background: var(--panel-bg);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-nav-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 3px 11px;
+        display: flex;
+        align-items: center;
         justify-content: center;
+    }
+
+    .mobile-nav-toggle {
+        display: none;
+        width: 100%;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: var(--slot-bg);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        line-height: 1.2;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .top-nav-links {
+        display: flex;
+        align-items: center;
+        justify-content: safe center;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 5px;
+        scrollbar-width: thin;
+        width: 100%;
+    }
+
+    .nav-link-card {
+        flex: 1 0 auto;
+        max-width: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 8px 14px;
+        background: var(--slot-bg);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: var(--text-main);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+    }
+
+    .nav-link-card:hover {
+        border-color: var(--primary-color);
+        background: rgba(0, 229, 255, 0.08);
+        transform: translateY(-1px);
+    }
+
+    .nav-link-card img,
+    .nav-link-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        object-fit: cover;
+        background: #000;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        flex-shrink: 0;
+    }
+
+    .nav-link-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
     }
 
     /* 容器佈局 */
@@ -43,6 +130,7 @@
         gap: 20px;
         width: 100%;
         max-width: 900px;
+        margin: 0;
     }
 
     /* 左側：裝備面板 */
@@ -262,48 +350,23 @@
         border-color: #666;
     }
 
-    /* 底部連結區塊 */
+    /* 底部資訊區塊：累積瀏覽靠左、最後更新靠右 */
     .footer-links {
-        margin-top: 25px;
+        margin-top: 4px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 12px;
         width: 100%;
         max-width: 900px;
         padding: 0 2px;
     }
 
-    .footer-left {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 8px;
-    }
-
-    .footer-separator {
-        color: #888;
-    }
-
-    .footer-updated {
-        margin-left: auto;
-        text-align: right;
-    }
-
     .footer-updated {
         color: #666;
         font-size: 0.85rem;
-    }
-
-    .footer-links a {
-        color: #666;
-        text-decoration: none;
-        font-size: 0.85rem;
-        transition: color 0.2s;
-    }
-
-    .footer-links a:hover {
-        color: #a0a0b0;
-        text-decoration: underline;
+        line-height: 1.6;
+        white-space: nowrap;
     }
 
     /* 詞條列與鎖定 */
@@ -343,31 +406,63 @@
     #search-message.ok { border-color: var(--border-color); color: var(--text-main); }
     #search-message { min-height: 42px; }
     #search-message:empty { visibility: hidden; }
-    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+    button:focus-visible, select:focus-visible, input:focus-visible, .nav-link-card:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 
     .option-slot { min-height: 64px; }
 
-    /* 頁尾：左右兩側第一行對齊同一基線 */
-    .footer-links { align-items: baseline; gap: 12px; }
-    .footer-left { flex-wrap: wrap; align-items: baseline; }
-    .footer-separator, .footer-links a, .footer-updated { font-size: 0.85rem; line-height: 1.6; }
-    .footer-updated { white-space: nowrap; }
-
-    /* RWD */
+    /* RWD：手機版最上方條列預設收合僅顯示 ▾ */
     @media (max-width: 768px) {
-        .container { grid-template-columns: 1fr; }
+        body { padding: 0 14px 20px; gap: 16px; }
+        .top-nav { margin: 0 -14px; }
+        .top-nav-inner { flex-direction: column; gap: 8px; padding: 8px 12px; }
+        .mobile-nav-toggle { display: flex; }
+        .top-nav-links {
+            display: none;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            overflow-x: visible;
+            padding: 0;
+        }
+        .top-nav.is-open .top-nav-links { display: flex; }
+        .nav-link-card { max-width: none; justify-content: flex-start; }
+        .container { grid-template-columns: 1fr; margin: 0; }
         .weapon-panel { min-height: auto; }
-    }
-    @media (max-width: 768px) {
-        .footer-links { flex-direction: column; align-items: center; }
-        .footer-left { justify-content: center; column-gap: 18px; }
-        .footer-separator { display: none; }
-        .footer-links > div:last-child { margin-left: 0 !important; text-align: center !important; }
-        .footer-updated { margin: 0; text-align: center; }
+        .footer-links { flex-wrap: wrap; }
+        .footer-updated { white-space: normal; }
+        .footer-updated:last-child { margin-left: auto; text-align: right; }
     }
 </style>
 </head>
 <body>
+
+<header class="top-nav" id="top-nav" aria-label="其他模擬器與機率來源">
+    <div class="top-nav-inner">
+        <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="top-nav-links" aria-label="展開連結選單">▾</button>
+        <nav class="top-nav-links" id="top-nav-links">
+            <a class="nav-link-card" href="https://elsword-event.beanfun.com/eventad/eventad?eventadid=17373" target="_blank" rel="noopener noreferrer">
+                <img src="https://github.com/add1010751/ice-simulator/blob/main/image/%E8%98%BF%E8%94%94.png?raw=true" alt="機率來源圖示">
+                <span>機率來源</span>
+            </a>
+            <a class="nav-link-card" href="https://add1010751.github.io/Nebulon-Suit-Armor/" target="_blank" rel="noopener noreferrer">
+                <img src="https://github.com/add1010751/Nebulon-Suit-Armor/blob/main/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp?raw=true" alt="內布隆防具圖示">
+                <span>內布隆防具</span>
+            </a>
+            <a class="nav-link-card" href="https://add1010751.github.io/undead-dragon/" target="_blank" rel="noopener noreferrer">
+                <img src="https://github.com/add1010751/undead-dragon/blob/main/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png?raw=true" alt="死龍武器圖示">
+                <span>死龍武器</span>
+            </a>
+            <a class="nav-link-card" href="https://add1010751.github.io/Elsword_Strengthen/" target="_blank" rel="noopener noreferrer">
+                <img src="https://github.com/add1010751/Elsword_Strengthen/blob/main/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png?raw=true" alt="強化模擬圖示">
+                <span>強化模擬</span>
+            </a>
+            <a class="nav-link-card" href="https://add1010751.github.io/ice-simulator/" target="_blank" rel="noopener noreferrer">
+                <img src="https://github.com/add1010751/ice-simulator/blob/main/image/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png?raw=true" alt="冰機模擬圖示">
+                <span>冰機模擬</span>
+            </a>
+        </nav>
+    </div>
+</header>
 
 <div class="container">
     <div class="weapon-panel">
@@ -436,23 +531,10 @@
     </div>
 </div>
 
-<!-- 底部來源超連結 -->
+<!-- 底部資訊 -->
 <div class="footer-links">
-    <div class="footer-left">
-        <a class="footer-source" href="https://elsword-event.beanfun.com/eventad/eventad?eventadid=17373" target="_blank" rel="noopener noreferrer">機率來源</a>
-        <span class="footer-separator">｜</span>
-		<a class="footer-old" href="https://add1010751.github.io/Nebulon-Suit-Armor/" target="_blank" rel="noopener noreferrer">內布隆防具模擬</a>
-		<span class="footer-separator">｜</span>
-        <a class="footer-old" href="https://add1010751.github.io/undead-dragon/" target="_blank" rel="noopener noreferrer">死龍武器模擬</a>
-		<span class="footer-separator">｜</span>
-        <a class="footer-old" href="https://add1010751.github.io/ice-simulator/" target="_blank" rel="noopener noreferrer">冰機模擬</a>
-		<span class="footer-separator">｜</span>
-        <a class="footer-old" href="https://add1010751.github.io/Elsword_Strengthen/" target="_blank" rel="noopener noreferrer">強化模擬</a>
-    </div>
-    <div style="margin-left: auto; text-align: right;">
-        <div class="footer-updated">最後更新日期：2026/12/28</div>
-        <div class="footer-updated">累積瀏覽：<span id="busuanzi_page_uv">載入中...</span></div>
-    </div>
+    <div class="footer-updated">累積瀏覽：<span id="busuanzi_page_uv">載入中...</span></div>
+    <div class="footer-updated">最後更新日期：2026/12/28</div>
 </div>
 
 <script>
@@ -698,6 +780,17 @@ async function fetchExchangeRate() {
         rateDisplay.style.color = '#d32f2f';
     }
 }
+
+/* 手機版最上方條列展開／收起 */
+const topNav = $('top-nav');
+const mobileNavToggle = $('mobile-nav-toggle');
+mobileNavToggle.addEventListener('click', () => {
+    const open = !topNav.classList.contains('is-open');
+    topNav.classList.toggle('is-open', open);
+    mobileNavToggle.setAttribute('aria-expanded', String(open));
+    mobileNavToggle.setAttribute('aria-label', open ? '收起連結選單' : '展開連結選單');
+    mobileNavToggle.textContent = open ? '▴' : '▾';
+});
 
 $('target-stat').innerHTML = '<option value="top">當前鎖定詞條洗到頂%</option>'
     + options.map((o, i) => `<option value="${i}">${o[0]}</option>`).join("");
