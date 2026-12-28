@@ -544,11 +544,6 @@ function analyzeTarget() {
     return { ok: true, i, value };
 }
 
-// 解除上一次搜尋自動上的鎖，手動鎖定的不動
-function releaseAutoLocks() {
-    rows.forEach(r => { if (r.auto) { r.locked = false; r.auto = false; } });
-}
-
 // 逐次變換：洗到目標詞條的排立即鎖定，之後素材隨鎖定排數增加
 function searchWithSmartLock({ i, value }) {
     const need = Math.ceil(value / options[i][2] - 1e-9);
@@ -562,13 +557,13 @@ function searchWithSmartLock({ i, value }) {
             r.tier = randomTier();
             if (r.opt === i) {
                 sum += r.tier;
-                if (!r.locked) { r.locked = true; r.auto = true; }
+                r.locked = true;
             }
         });
     } while (sum < need);
 
-    clickCount = tries;
-    materialCount = materials;
+    clickCount += tries;
+    materialCount += materials;
     render();
     showMessage(`花費 ${materials.toLocaleString()} 顆達成目標。`, true);
 }
@@ -585,16 +580,26 @@ function searchLockedTop() {
         });
     } while (rows.some(r => r.locked && r.tier < 10));
 
-    clickCount = tries;
-    materialCount = tries * cost;
+    clickCount += tries;
+    materialCount += tries * cost;
     render();
-    showMessage(`花費 ${materialCount.toLocaleString()} 顆達成目標。`, true);
+    showMessage(`花費 ${(tries * cost).toLocaleString()} 顆達成目標。`, true);
+}
+
+// 已經有的成果不重骰：先鎖住目標詞條，若已達標就直接結束
+function keepExistingResult({ i, value }) {
+    if (isTopMode()) return rows.every(r => !r.locked || r.tier === 10);
+    let sum = 0;
+    rows.forEach(r => {
+        if (r.opt === i) { r.locked = true; sum += r.tier; }
+    });
+    return sum >= Math.ceil(value / options[i][2] - 1e-9);
 }
 
 function findCustomTargetOptions() {
-    if (!isTopMode()) releaseAutoLocks();
     const a = analyzeTarget();
     if (!a.ok) { render(); showMessage("無法搜尋，請看上方提示。"); return; }
+    if (keepExistingResult(a)) { render(); showMessage("目前素質已達成目標，未消耗素材。", true); return; }
     if (isTopMode()) searchLockedTop();
     else searchWithSmartLock(a);
 }
@@ -685,7 +690,7 @@ $('target-stat').innerHTML = '<option value="top">當前鎖定詞條洗到頂%</
     + options.map((o, i) => `<option value="${i}">${o[0]}</option>`).join("");
 $('target-stat').value = "0";
 fillTargetValues();
-$('target-stat').addEventListener('change', () => { if (!isTopMode()) releaseAutoLocks(); fillTargetValues(); showMessage(""); render(); });
+$('target-stat').addEventListener('change', () => { fillTargetValues(); showMessage(""); render(); });
 $('target-select').addEventListener('change', () => {
     showMessage("");
     updateHint();
@@ -695,7 +700,6 @@ $('result').addEventListener('click', e => {
     if (!btn) return;
     const n = Number(btn.dataset.row);
     rows[n].locked = !rows[n].locked;
-    rows[n].auto = false;
     showMessage("");
     render();
     document.querySelector(`.lock-btn[data-row="${n}"]`).focus();
