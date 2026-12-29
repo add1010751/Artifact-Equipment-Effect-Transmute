@@ -7,6 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/webp"
       href="https://github.com/add1010751/Artifact-Equipment-Effect-Transmute/blob/main/%E8%AE%8A%E6%8F%9B%E7%9F%B3.png?raw=true">
+<script>
+try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+</script>
 <style>
     :root {
         --bg-color: #121218;
@@ -432,12 +435,49 @@
         .footer-updated { white-space: normal; }
         .footer-updated:last-child { margin-left: auto; text-align: right; }
     }
+
+    /* ===== 角落按鈕：淺色模式 / 靜音 ===== */
+    .top-nav .top-nav-inner { align-items: center; gap: 8px; }
+    .top-nav .top-nav-links { flex: 1; min-width: 0; }
+    .top-nav .corner-btn { flex-shrink: 0; min-width: 44px; height: 44px; width: auto; margin: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 4px;
+        border: 1px solid var(--n-line); border-radius: 8px; background: var(--n-card); color: var(--n-ink); font-family: inherit; font-size: 0.85rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; box-shadow: none; }
+    .top-nav .corner-btn:hover { border-color: var(--n-hi); background: var(--n-card); color: var(--n-ink); }
+    @media (max-width: 768px) {
+        .top-nav .top-nav-inner { display: grid; grid-template-columns: auto 1fr auto; }
+        .top-nav .corner-btn { height: 36px; }
+        .top-nav .mobile-nav-toggle { grid-column: 2; grid-row: 1; }
+        .top-nav .top-nav-links { grid-column: 1 / -1; grid-row: 2; }
+        .top-nav .corner-btn.is-right { grid-column: 3; grid-row: 1; }
+    }
+    .top-nav { --n-card: var(--slot-bg); --n-line: var(--border-color); --n-ink: var(--text-main); --n-hi: var(--primary-color); }
+    @media (max-width: 768px) { .top-nav .top-nav-inner { padding: 8px 12px; } }
+    :root[data-theme="light"] { --bg-color: #f2f3f7; --panel-bg: #ffffff; --slot-bg: #eceef4; --border-color: #d5d7e0;
+        --text-main: #1e1e26; --text-sub: #555568; color-scheme: light; --primary-color: #00738a; --accent-color: #8a6200; --max-stat-color: #8a5a2b; --min-stat-color: #6b6b6b; }
+    :root[data-theme="light"] :is(.weapon-panel, .score-accordion-panel) { box-shadow: 0 5px 18px rgba(0,0,0,0.08); }
+    :root[data-theme="light"] .stat-value { color: var(--text-main); }
+    :root[data-theme="light"] .stat-value.highlight { color: var(--accent-color); }
+    :root[data-theme="light"] .option-slot:hover { border-color: #aaa; }
+    :root[data-theme="light"] .btn-roll { color: #fff; background: linear-gradient(135deg, #00738a, #0277bd); }
+    :root[data-theme="light"] .btn-reset:hover { background: rgba(0,0,0,0.05); color: var(--text-main); border-color: #888; }
+    :root[data-theme="light"] :is(.rate-info, #rate-display) { filter: brightness(0.65); }
+    :root[data-theme="light"] .site-footer { color: #5f5f6b; }
+    :root[data-theme="light"] .top-nav { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    :root[data-theme="light"] :is(.item-info h2, .stats-title) { text-shadow: none; }
+    :root[data-theme="light"] .lock-btn { border-color: #b4b7c4; }
+    :root[data-theme="light"] .lock-btn[aria-pressed="true"] { color: #fff; border-color: var(--accent-color); }
+    :root[data-theme="light"] .target-box { background: rgba(0,0,0,0.04); }
+    :root[data-theme="light"] .target-box select { border-color: var(--border-color); }
+    :root[data-theme="light"] #target-hint { color: #c22f45; }
+    :root[data-theme="light"] #search-message:not(.ok) { color: #c22f45; border-color: #c22f45; }
+    :root[data-theme="light"] .cap-note { color: #6b6b6b; }
+    :root[data-theme="light"] .footer-updated { color: #5f5f6b; }
 </style>
 </head>
 <body>
 
 <header class="top-nav" id="top-nav" aria-label="其他模擬器與機率來源">
     <div class="top-nav-inner">
+        <button type="button" class="corner-btn" id="theme-toggle"></button>
         <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="top-nav-links" aria-label="展開連結選單">▾</button>
         <nav class="top-nav-links" id="top-nav-links">
             <a class="nav-link-card" href="https://elsword-event.beanfun.com/eventad/eventad?eventadid=17373" target="_blank" rel="noopener noreferrer">
@@ -461,6 +501,7 @@
                 <span>冰機模擬</span>
             </a>
         </nav>
+        <button type="button" class="corner-btn is-right" id="mute-toggle"></button>
     </div>
 </header>
 
@@ -534,7 +575,7 @@
 <!-- 底部資訊 -->
 <div class="footer-links">
     <div class="footer-updated">累積瀏覽：<span id="busuanzi_page_uv">載入中...</span></div>
-    <div class="footer-updated">最後更新日期：2026/12/29</div>
+    <div class="footer-updated">最後更新日期：2026/12/30</div>
 </div>
 
 <script>
@@ -598,7 +639,14 @@ function randomOption() {
     return last;
 }
 
+// 靜音狀態（會記住選擇）
+let isMuted = false;
+try { isMuted = localStorage.getItem('muted') === '1'; } catch (e) {}
+
 function getRandomOptions() {
+	const ClickSOUNDS = "https://github.com/add1010751/Elsword_Strengthen/raw/refs/heads/main/%E9%9F%B3%E6%95%88/%E9%BB%9E%E6%93%8A.mp3";
+	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
+	
     const cost = 1 + lockedCount();
     rows.forEach(r => {
         if (!r.locked) r.opt = randomOption();
@@ -641,6 +689,8 @@ function analyzeTarget() {
 
 // 逐次變換：洗到目標詞條的排立即鎖定，之後素材隨鎖定排數增加
 function searchWithSmartLock({ i, value }) {
+	const ClickSOUNDS = "https://github.com/add1010751/Elsword_Strengthen/raw/refs/heads/main/%E9%9F%B3%E6%95%88/%E9%BB%9E%E6%93%8A.mp3";
+	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
     const need = Math.ceil(value / options[i][2] - 1e-9);
     let tries = 0, materials = 0, sum = 0;
     do {
@@ -759,6 +809,8 @@ function fillTargetValues() {
 }
 
 function resetSimulation() {
+	const ClickSOUNDS = "https://github.com/add1010751/Elsword_Strengthen/raw/refs/heads/main/%E9%9F%B3%E6%95%88/%E9%BB%9E%E6%93%8A.mp3";
+	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
     clickCount = 0;
     materialCount = 0;
     showMessage("");
@@ -819,6 +871,34 @@ fetchExchangeRate();
 <script
   src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"
   defer>
+</script>
+<script>
+(() => {
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+    const muteBtn = document.getElementById('mute-toggle');
+    const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
+    function show() {
+        const light = root.dataset.theme === 'light';
+        themeBtn.textContent = light ? '🌙 深色' : '☀️ 淺色';
+        themeBtn.setAttribute('aria-label', light ? '切換為深色網頁' : '切換為淺色網頁');
+        muteBtn.textContent = isMuted ? '🔇 靜音' : '🔊 音效';
+        muteBtn.setAttribute('aria-label', '靜音');
+        muteBtn.setAttribute('aria-pressed', String(isMuted));
+    }
+    themeBtn.addEventListener('click', () => {
+        const light = root.dataset.theme !== 'light';
+        if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+        save('theme', light ? 'light' : 'dark');
+        show();
+    });
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        save('muted', isMuted ? '1' : '0');
+        show();
+    });
+    show();
+})();
 </script>
 </body>
 </html>
